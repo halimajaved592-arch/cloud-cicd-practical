@@ -16,20 +16,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    name: Upload Website Files
     runs-on: ubuntu-latest
     steps:
       - name: Get Website Files
         uses: actions/checkout@v4
 
       - name: Upload Website
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: .
 
+  deploy:
+    name: Deploy Website
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy Website
         id: deployment
         uses: actions/deploy-pages@v4
